@@ -26,13 +26,29 @@ const verifyToken = async (req, res, next) => {
     
     if (!user) {
       // Create new user if doesn't exist
-      user = await User.create({
-        firebaseUid: decodedToken.uid,
-        email: decodedToken.email,
-        displayName: decodedToken.name || decodedToken.email?.split('@')[0],
-        photoURL: decodedToken.picture || null
-      });
-      console.log(`✅ New user created: ${user.email}`);
+      try {
+        user = await User.create({
+          firebaseUid: decodedToken.uid,
+          email: decodedToken.email,
+          displayName: decodedToken.name || decodedToken.email?.split('@')[0],
+          photoURL: decodedToken.picture || null
+        });
+        console.log(`✅ New user created: ${user.email}`);
+      } catch (createError) {
+        if (createError.code !== 11000) throw createError;
+        // Duplicate key: the app sends several requests at once on first login,
+        // so another request may have just created this user. Use that one.
+        user = await User.findOne({ firebaseUid: decodedToken.uid });
+        if (!user && decodedToken.email) {
+          // Same email with an old Firebase account (deleted and signed up again): link it.
+          user = await User.findOneAndUpdate(
+            { email: decodedToken.email.toLowerCase() },
+            { firebaseUid: decodedToken.uid },
+            { new: true }
+          );
+        }
+        if (!user) throw createError;
+      }
     }
 
     // Attach user to request
