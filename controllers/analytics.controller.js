@@ -99,7 +99,7 @@ exports.getOverview = async (req, res) => {
                 accountName: account.accountName,
                 metrics: {
                   followers: parsedInsights.page_fans || 0,
-                  engagement: parsedInsights.page_post_engagements || 0,
+                  engagement: fbLikes + fbComments + fbShares,
                   reach: parsedInsights.page_impressions_unique || parsedInsights.page_impressions || 0,
                   likes: fbLikes,
                   comments: fbComments,
@@ -260,7 +260,11 @@ exports.getFacebookMetrics = async (req, res) => {
         insights: {
           fanCount: parsedInsights.page_fans || 0,
           pageImpressions: parsedInsights.page_impressions_unique || parsedInsights.page_impressions || 0,
-          pageEngagement: parsedInsights.page_post_engagements || 0
+          // Likes + comments + shares on the recent posts (page insights don't include engagement)
+          pageEngagement: posts.reduce((sum, post) => sum +
+            (post.likes?.summary?.total_count || 0) +
+            (post.comments?.summary?.total_count || 0) +
+            (post.shares?.count || 0), 0)
         },
         recentPosts: posts.map(post => ({
           id: post.id,
