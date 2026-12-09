@@ -100,7 +100,7 @@ exports.getOverview = async (req, res) => {
                 metrics: {
                   followers: parsedInsights.page_fans || 0,
                   engagement: parsedInsights.page_post_engagements || 0,
-                  reach: parsedInsights.page_impressions || 0,
+                  reach: parsedInsights.page_impressions_unique || parsedInsights.page_impressions || 0,
                   likes: fbLikes,
                   comments: fbComments,
                   shares: fbShares
@@ -141,15 +141,16 @@ exports.getOverview = async (req, res) => {
           case 'pinterest':
             if (account.accessToken) {
               metrics = await pinterestService.getUserAnalytics(account.accessToken);
-              
+              const summary = metrics?.all?.summary_metrics || {};
+
               platformMetrics.push({
                 platform: 'pinterest',
                 accountName: account.accountName,
                 metrics: {
-                  impressions: metrics.IMPRESSION || 0,
-                  engagement: metrics.ENGAGEMENT || 0,
-                  saves: metrics.SAVE || 0,
-                  clicks: metrics.PIN_CLICK || 0
+                  impressions: summary.IMPRESSION || 0,
+                  engagement: summary.ENGAGEMENT || 0,
+                  saves: summary.SAVE || 0,
+                  clicks: summary.PIN_CLICK || 0
                 }
               });
             }
@@ -258,7 +259,7 @@ exports.getFacebookMetrics = async (req, res) => {
         accountName: fbAccount.accountName,
         insights: {
           fanCount: parsedInsights.page_fans || 0,
-          pageImpressions: parsedInsights.page_impressions || 0,
+          pageImpressions: parsedInsights.page_impressions_unique || parsedInsights.page_impressions || 0,
           pageEngagement: parsedInsights.page_post_engagements || 0
         },
         recentPosts: posts.map(post => ({

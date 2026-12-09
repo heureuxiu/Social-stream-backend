@@ -26,8 +26,10 @@ class FacebookService {
     // Using permissions that work without App Review for development
     // These are the minimal permissions that work in development mode
     this.scopes = [
-      'public_profile',     // Basic profile info (no review needed)
-      'pages_show_list'     // List pages user manages (no review needed)
+      'public_profile',        // Basic profile info (no review needed)
+      'pages_show_list',       // List pages user manages (no review needed)
+      'pages_read_engagement', // Read page posts and insights (analytics)
+      'pages_manage_posts'     // Publish to the page (needed by postToPage)
     ];
   }
 

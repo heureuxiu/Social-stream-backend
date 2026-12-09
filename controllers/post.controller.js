@@ -474,7 +474,7 @@ exports.publishToSocialMedia = async (req, res) => {
               postResult = await pinterestService.createPin(
                 connectedAccount.accessToken,
                 {
-                  boardId: boards[0].id,
+                  boardId: boards[0].boardId,
                   title: caption.substring(0, 100), // Pinterest title limit
                   description: caption,
                   imageUrl: mediaUrl
