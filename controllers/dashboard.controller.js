@@ -173,6 +173,7 @@ exports.getRecentActivity = async (req, res) => {
         type: 'scheduled',
         title: 'Post Scheduled',
         description: `Scheduled for ${new Date(post.scheduledDate).toLocaleString()}`,
+        scheduledDate: post.scheduledDate, // the app formats this in the phone's timezone
         time: post.createdAt,
         platforms: post.platforms || [],
         isUnread: false
