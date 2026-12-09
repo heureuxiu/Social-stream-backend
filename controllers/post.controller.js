@@ -344,6 +344,14 @@ exports.publishToSocialMedia = async (req, res) => {
       });
     }
 
+    // Instagram only accepts image or video posts; reject now instead of failing later
+    if (platforms.includes('instagram') && !mediaUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Instagram needs an image or video. Add media or unselect Instagram.'
+      });
+    }
+
     const User = require('../models/User.model');
     const facebookService = require('../services/facebook.service');
     const instagramService = require('../services/instagram.service');
